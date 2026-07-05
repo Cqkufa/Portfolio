@@ -25,7 +25,7 @@
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
-body{background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.45;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body{background:radial-gradient(650px circle at var(--mx,50%) var(--my,35%),rgba(32,135,228,.16),transparent 60%),var(--bg);background-attachment:fixed;color:var(--ink);font-family:var(--font);line-height:1.45;-webkit-font-smoothing:antialiased;overflow-x:hidden}
 button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
 a{color:inherit;text-decoration:none}
 em{font-family:var(--serif);font-style:italic;font-weight:400}
@@ -57,8 +57,10 @@ em{font-family:var(--serif);font-style:italic;font-weight:400}
 .hero2__inner{position:relative;z-index:5;display:flex;flex-direction:column;align-items:center;gap:22px;pointer-events:none}
 .hero2__eyebrow{opacity:0;animation:up .7s .1s both}
 .hero2__name{font-weight:900;font-size:clamp(72px,19vw,280px);line-height:.82;letter-spacing:-.04em;text-transform:uppercase}
-.hero2__word{display:block;opacity:0;animation:up .9s both;animation-delay:calc(.2s + var(--i)*.12s)}
+.hero2__word{display:block}
 .hero2__word:last-child{color:var(--ink);-webkit-text-stroke:0}
+.type-cursor{display:inline-block;width:.05em;height:.72em;background:currentColor;margin-left:.02em;vertical-align:-.05em;animation:caret .9s step-end infinite}
+@keyframes caret{0%,100%{opacity:1}50%{opacity:0}}
 .hero2__role{max-width:44ch;font-size:clamp(14px,1.5vw,18px);color:var(--ink-soft);line-height:1.5;text-wrap:pretty;opacity:0;animation:up .8s .6s both}
 .hero2__role em{color:var(--ink)}
 .hero2__scroll{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);z-index:5;
@@ -77,7 +79,7 @@ em{font-family:var(--serif);font-style:italic;font-weight:400}
 .stk--press{transition:transform .07s ease}
 .stk--drag{cursor:grabbing;transition:none;box-shadow:0 18px 44px #000a;z-index:999}
 .stk--svc{cursor:pointer;animation:pop .55s .7s backwards,stkFloat 5s ease-in-out infinite}
-.stk--svc.stk--drag,.stk--svc.stk--press{animation:none}
+.stk--svc.stk--drag,.stk--svc.stk--press{animation-name:pop}
 .stk--svc:nth-of-type(1){animation-duration:.55s,4.6s;animation-delay:.7s,0s}
 .stk--svc:nth-of-type(2){animation-duration:.55s,5.4s;animation-delay:.7s,.4s}
 .stk--svc:nth-of-type(3){animation-duration:.55s,5s;animation-delay:.7s,.9s}
@@ -183,7 +185,7 @@ em{font-family:var(--serif);font-style:italic;font-weight:400}
   .services__grid{grid-template-columns:1fr}
 }
 @media (prefers-reduced-motion:reduce){
-  .hero2__word,.hero2__eyebrow,.hero2__role,.hero2__scroll,.stk{animation:none !important;opacity:1 !important}
+  .hero2__word,.hero2__eyebrow,.hero2__role,.hero2__scroll,.stk,.type-cursor{animation:none !important;opacity:1 !important}
 }
 </style>
 </head>
@@ -193,6 +195,22 @@ em{font-family:var(--serif);font-style:italic;font-weight:400}
 <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
 <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
 <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<!-- cursor-follow glow -->
+<script>
+(function () {
+  var raf = null, mx = 0, my = 0;
+  function apply() {
+    document.documentElement.style.setProperty("--mx", mx + "px");
+    document.documentElement.style.setProperty("--my", my + "px");
+    raf = null;
+  }
+  window.addEventListener("pointermove", function (e) {
+    mx = e.clientX; my = e.clientY;
+    if (!raf) raf = requestAnimationFrame(apply);
+  });
+})();
+</script>
 
 <!-- data -->
 <script>
@@ -694,15 +712,51 @@ function Nav2({ d, onNav }) {
   );
 }
 
+function useTypewriter(words, speed = 85, startDelay = 300) {
+  const total = words.reduce((sum, w) => sum + w.length, 0);
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const [typed, setTyped] = useSec(reduced ? total : 0);
+
+  useEf(() => {
+    if (reduced) return;
+    let n = 0, interval;
+    const start = setTimeout(() => {
+      interval = setInterval(() => {
+        n++;
+        setTyped(n);
+        if (n >= total) clearInterval(interval);
+      }, speed);
+    }, startDelay);
+    return () => { clearTimeout(start); clearInterval(interval); };
+  }, []);
+
+  // split the running total across each word, in order, so every word gets
+  // fully typed (including its last character) before the next one starts
+  let remaining = typed;
+  const counts = words.map((w) => {
+    const c = Math.max(0, Math.min(w.length, remaining));
+    remaining -= w.length;
+    return c;
+  });
+  let activeIdx = counts.findIndex((c, i) => c < words[i].length);
+  if (activeIdx === -1) activeIdx = words.length - 1;
+  return { counts, activeIdx };
+}
+
 function Hero2({ d, onNav, onFilter }) {
+  const words = React.useMemo(() => d.name.split(" "), [d.name]);
+  const { counts, activeIdx } = useTypewriter(words);
   return (
     <section className="hero2" id="top">
       <StickerLayer onFilter={onFilter} />
       <div className="hero2__inner">
         <span className="hero2__eyebrow" style={{fontFamily:"var(--mono)",fontSize:"10px",letterSpacing:".04em",textTransform:"uppercase",color:"var(--ink-soft)",opacity:.35}}>che, si estás aburrido cambiá los stickers de lugar</span>
         <h1 className="hero2__name">
-          {d.name.split(" ").map((w, i) => (
-            <span className="hero2__word" style={{ "--i": i }} key={i}>{w}</span>
+          {words.map((w, i) => (
+            <span className="hero2__word" key={i}>
+              {w.slice(0, counts[i])}
+              {i === activeIdx && <span className="type-cursor" />}
+            </span>
           ))}
         </h1>
         <p className="hero2__role">{d.role}</p>
