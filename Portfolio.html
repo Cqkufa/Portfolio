@@ -76,12 +76,18 @@ em{font-family:var(--serif);font-style:italic;font-weight:400}
 .stk:hover{transform:rotate(0deg) scale(1.08)}
 .stk--press{transition:transform .07s ease}
 .stk--drag{cursor:grabbing;transition:none;box-shadow:0 18px 44px #000a;z-index:999}
-.stk--svc{cursor:pointer}
+.stk--svc{cursor:pointer;animation:pop .55s .7s backwards,stkFloat 5s ease-in-out infinite}
+.stk--svc.stk--drag,.stk--svc.stk--press{animation:none}
+.stk--svc:nth-of-type(1){animation-duration:.55s,4.6s;animation-delay:.7s,0s}
+.stk--svc:nth-of-type(2){animation-duration:.55s,5.4s;animation-delay:.7s,.4s}
+.stk--svc:nth-of-type(3){animation-duration:.55s,5s;animation-delay:.7s,.9s}
+.stk--svc:nth-of-type(4){animation-duration:.55s,5.8s;animation-delay:.7s,.2s}
 .stk--chip{padding:clamp(8px,1.8vw,14px) clamp(14px,3.2vw,26px);border-radius:100px;font-weight:800;font-size:clamp(12px,2.8vw,18px);white-space:nowrap}
 .stk__arrow{opacity:.55}
 .stk--badge{width:clamp(44px,8vw,62px);height:clamp(44px,8vw,62px);border-radius:50%;display:grid;place-items:center}
 .stk__ico{display:grid;place-items:center}
 @keyframes pop{0%{opacity:0;transform:rotate(var(--rot)) scale(.4)}70%{transform:rotate(var(--rot)) scale(1.12)}100%{opacity:1;transform:rotate(var(--rot)) scale(1)}}
+@keyframes stkFloat{0%,100%{transform:rotate(var(--rot)) translateY(0)}50%{transform:rotate(calc(var(--rot) + 1.2deg)) translateY(-7px)}}
 
 /* ---------- services / folders ---------- */
 .services{padding:clamp(60px,9vw,120px) 0 clamp(50px,7vw,90px)}
@@ -534,26 +540,36 @@ function StickerLayer({ onFilter }) {
   useE(() => {
     const el = layerRef.current;
     if (!el) return;
-    const r = el.getBoundingClientRect();
-    const mobile = window.innerWidth < 700;
-    isMobileRef.current = mobile;
-    const list = mobile ? STICKERS_MOBILE : STICKERS;
-    listRef.current = list;
-    // on mobile always use the fixed reference layout, never a per-device saved one
-    let saved = {};
-    if (!mobile) {
-      try { saved = JSON.parse(localStorage.getItem(SKEY) || "{}"); } catch (e) {}
-    }
-    const next = {};
-    list.forEach((s) => {
-      // saved as % so positions scale to any screen size
-      if (saved[s.id] && saved[s.id].px != null) {
-        next[s.id] = { x: (saved[s.id].px / 100) * r.width, y: (saved[s.id].py / 100) * r.height, z: 50 };
-      } else {
-        next[s.id] = { x: (s.x / 100) * r.width, y: (s.y / 100) * r.height, z: 50 };
+
+    const measure = () => {
+      const r = el.getBoundingClientRect();
+      if (!r.width || !r.height) return; // layout not settled yet, a later call will fix it
+      const mobile = window.innerWidth < 700;
+      isMobileRef.current = mobile;
+      const list = mobile ? STICKERS_MOBILE : STICKERS;
+      listRef.current = list;
+      // on mobile always use the fixed reference layout, never a per-device saved one
+      let saved = {};
+      if (!mobile) {
+        try { saved = JSON.parse(localStorage.getItem(SKEY) || "{}"); } catch (e) {}
       }
-    });
-    setPos(next);
+      const next = {};
+      list.forEach((s) => {
+        // saved as % so positions scale to any screen size
+        if (saved[s.id] && saved[s.id].px != null) {
+          next[s.id] = { x: (saved[s.id].px / 100) * r.width, y: (saved[s.id].py / 100) * r.height, z: 50 };
+        } else {
+          next[s.id] = { x: (s.x / 100) * r.width, y: (s.y / 100) * r.height, z: 50 };
+        }
+      });
+      setPos(next);
+    };
+
+    measure();
+    // re-measure once everything (fonts, images) has finished loading, in case the
+    // first measurement above raced ahead of the hero's final layout size
+    window.addEventListener("load", measure);
+    return () => window.removeEventListener("load", measure);
   }, []);
 
   const persist = (next) => {
