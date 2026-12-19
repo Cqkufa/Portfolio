@@ -61,25 +61,6 @@ window.FACU = {
       ],
     },
     {
-      id: "p3", title: "Lenay Coffee", service: "branding", year: "2026", feat: false,
-      slot: "Identidad / Lenay Coffee",
-      cover: "assets/lenay/lenay-1.png",
-      tags: ["Identidad visual", "Cafetería", "Ilustración"],
-      intro: "Identidad para una cafetería con concepto kawaii japonés.",
-      about: [
-        "Lenay Coffee es una cafetería con un concepto bien marcado: la clienta quería algo inspirado en la cultura japonesa, con ese espíritu tierno y kawaii que tanto se vive allá. De ahí nació el conejito, la mascota de la marca, simple, redondito y carismático, que aparece en todos lados.",
-        "El logotipo usa una tipografía bold redondeada, gordita y amigable, que combina perfecto con la ilustración del conejo asomándose. Todo transmite calidez y cercanía, con una identidad clara y propia.",
-        "La paleta juega con marrón, verde y crema. La llevé al merch, al packaging take-away, la tarjeta de fidelidad con sus croissants para sellar, y el menú: un sistema completo, coherente y con personalidad.",
-      ],
-      media: [
-        { type: "image", src: "assets/lenay/lenay-5.png", ratio: "4 / 5", cap: "Merch / remera con conejo" },
-        { type: "image", src: "assets/lenay/lenay-3.png", ratio: "4 / 5", cap: "Logotipo + mascota" },
-        { type: "image", src: "assets/lenay/lenay-1.png", ratio: "4 / 5", cap: "Packaging take-away" },
-        { type: "image", src: "assets/lenay/lenay-4.png", ratio: "4 / 5", cap: "Tarjeta de fidelidad" },
-        { type: "image", src: "assets/lenay/lenay-2.png", ratio: "4 / 5", cap: "Menú" },
-      ],
-    },
-    {
       id: "p9b", title: "Symbic", service: "branding", year: "2026", feat: true,
       slot: "Identidad / Symbic",
       cover: "assets/symbic/sb-cover.png",
