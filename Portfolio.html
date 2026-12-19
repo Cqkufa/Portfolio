@@ -153,7 +153,7 @@ em{font-family:var(--serif);font-style:italic;font-weight:400}
 
 /* ---------- about ---------- */
 .about2{padding:clamp(70px,9vw,120px) var(--pad);border-top:1px solid var(--hair);display:flex;flex-direction:column;gap:36px}
-.about2__grid{display:grid;grid-template-columns:minmax(300px,440px) 1fr;gap:clamp(32px,6vw,84px);align-items:center;margin-top:6px}
+.about2__grid{display:grid;grid-template-columns:1fr;gap:clamp(32px,6vw,84px);align-items:center;margin-top:6px}
 .about2__photo{position:relative}
 .about2__photo img{width:100%;display:block;border-radius:10px;border:1px solid var(--hair);filter:grayscale(1) contrast(1.04)}
 .about2__cap{position:absolute;left:13px;bottom:13px;background:#0e0e10cc;padding:6px 10px;border:1px solid var(--hair);border-radius:5px}
@@ -940,10 +940,6 @@ function About2({ d }) {
     <section className="about2" id="about">
       <span className="sec-h__n mono2">( 03 ) Sobre mí</span>
       <div className="about2__grid">
-        <div className="about2__photo">
-          <img src="assets/facu.jpg" alt="Facu Peres" loading="lazy"
-               onError={(e) => { e.target.style.display='none'; }} />
-        </div>
         <div className="about2__col">
           <p className="about2__lead">{d.about}</p>
           <ul className="about2__tags">
